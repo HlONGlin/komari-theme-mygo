@@ -1,0 +1,172 @@
+{
+  "name": "RiNG Monitor · MyGO!!!!! Night Live",
+  "short": "mygo",
+  "description": "BanG Dream! It's MyGO!!!!! 雨夜舞台主题：4K 超采样底图、三网 20 段实时脉冲探针、8 套官方角色应援配色 × 深浅双模式、详情页实时仪表摘要、极速丝滑交互。",
+  "version": "2.2.0",
+  "author": "HlONGlin",
+  "url": "https://github.com/HlONGlin/komari-theme-mygo",
+  "preview": "preview.jpg",
+  "configuration": {
+    "type": "managed",
+    "icon": "/themes/mygo/dist/assets/img/favicon.svg",
+    "name": {
+      "zh-CN": "Night Live 皮肤设置",
+      "en": "Night Live Theme Settings"
+    },
+    "data": [
+      {
+        "name": {
+          "zh-CN": "外观",
+          "en": "Appearance"
+        },
+        "type": "title"
+      },
+      {
+        "key": "appearance",
+        "name": {
+          "zh-CN": "默认明暗",
+          "en": "Default Mode"
+        },
+        "type": "select",
+        "options": "dark,light,system",
+        "default": "dark",
+        "help": {
+          "zh-CN": "dark=Obsidian Night（默认）/ light=Cool Mist / system=跟随系统",
+          "en": "dark / light / system"
+        }
+      },
+      {
+        "key": "char",
+        "name": {
+          "zh-CN": "角色配色",
+          "en": "Character Palette"
+        },
+        "type": "select",
+        "options": "night,mygo,tomori,anon,soyo,rana,taki,sakiko",
+        "default": "night",
+        "help": {
+          "zh-CN": "night=迷途夜色（默认）/ mygo=乐队蓝 / tomori=高松燈 / anon=千早愛音 / soyo=長崎そよ / rana=要楽奈 / taki=椎名立希 / sakiko=豊川祥子",
+          "en": "night / mygo / tomori / anon / soyo / rana / taki / sakiko"
+        }
+      },
+      {
+        "key": "card_alpha",
+        "name": {
+          "zh-CN": "卡片不透明度",
+          "en": "Card Opacity"
+        },
+        "type": "number",
+        "default": 0.66,
+        "help": {
+          "zh-CN": "0.2 - 1.0，越大越不透明。",
+          "en": "0.2 - 1.0"
+        }
+      },
+      {
+        "name": {
+          "zh-CN": "光效",
+          "en": "Light FX"
+        },
+        "type": "title"
+      },
+      {
+        "key": "fx_strength",
+        "name": {
+          "zh-CN": "光效强度",
+          "en": "FX Strength"
+        },
+        "type": "number",
+        "default": 100,
+        "help": {
+          "zh-CN": "0 - 140（%）。0 关闭全部光效。",
+          "en": "0 - 140 (%)"
+        }
+      },
+      {
+        "key": "rain",
+        "name": {
+          "zh-CN": "雨雪密度",
+          "en": "Rain Density"
+        },
+        "type": "number",
+        "default": 72,
+        "help": {
+          "zh-CN": "0 - 150 个粒子。低配机器建议 40-60。",
+          "en": "0 - 150 particles"
+        }
+      },
+      {
+        "key": "scrim",
+        "name": {
+          "zh-CN": "暗化遮罩",
+          "en": "Scrim"
+        },
+        "type": "number",
+        "default": 100,
+        "help": {
+          "zh-CN": "0 - 100。数值越低底图越亮，文字对比度越差。",
+          "en": "0 - 100"
+        }
+      },
+      {
+        "name": {
+          "zh-CN": "文案与交互",
+          "en": "Copy & Interaction"
+        },
+        "type": "title"
+      },
+      {
+        "key": "hero_quote",
+        "name": {
+          "zh-CN": "首页语录",
+          "en": "Hero Quote"
+        },
+        "type": "string",
+        "default": "「迷子でもいい、迷子でも進め。」",
+        "help": {
+          "zh-CN": "Hero 左栏那句大字。",
+          "en": "The big line in the hero."
+        }
+      },
+      {
+        "key": "quotes",
+        "name": {
+          "zh-CN": "台词彩蛋",
+          "en": "Quote Easter Eggs"
+        },
+        "type": "switch",
+        "default": true,
+        "help": {
+          "zh-CN": "离线节点底部显示 MyGO 台词。",
+          "en": "Show MyGO lines on offline cards."
+        }
+      },
+      {
+        "key": "sound",
+        "name": {
+          "zh-CN": "拨弦音效",
+          "en": "UI Sound"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "WebAudio 实时合成五声音阶拨弦，无音频文件。",
+          "en": "WebAudio pluck, no audio files."
+        }
+      },
+      {
+        "key": "hours",
+        "name": {
+          "zh-CN": "详情图默认跨度",
+          "en": "Chart Hours"
+        },
+        "type": "number",
+        "default": 4,
+        "help": {
+          "zh-CN": "1 / 4 / 12 / 24 小时。",
+          "en": "1 / 4 / 12 / 24 hours"
+        }
+      }
+    ]
+  }
+}

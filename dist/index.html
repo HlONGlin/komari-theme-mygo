@@ -1,0 +1,220 @@
+﻿<!doctype html>
+<html lang="zh-CN" data-mode="dark" data-char="night" data-density="comfy">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Komari Monitor</title>
+    <meta name="description" content="A simple server monitor tool." />
+    <meta name="theme-color" content="#060913" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+    <link rel="stylesheet" href="assets/css/theme.css?v=2.2.0" />
+    <script>
+      /* 首帧防闪：提前把外观偏好落到 html 上 */
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem("ring_monitor_prefs_v1") || "{}");
+          var mode = p.appearance || "dark";
+          var dark = mode === "dark" || (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.mode = dark ? "dark" : "light";
+          if (p.lang) document.documentElement.lang = p.lang;
+          if (p.char) document.documentElement.dataset.char = p.char;
+          if (p.density) document.documentElement.dataset.density = p.density;
+          if (p.radius != null) document.documentElement.style.setProperty("--radius", p.radius + "px");
+          if (p.cardAlpha != null) document.documentElement.style.setProperty("--card-alpha", p.cardAlpha);
+          if (p.glass === false) document.documentElement.dataset.glass = "off";
+          if (p.bgCustom) {
+            document.documentElement.style.setProperty("--bg-custom", 'url("' + p.bgCustom + '")');
+            document.documentElement.dataset.bgcustom = "on";
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- ===================== 背景舞台 ===================== -->
+    <div class="bg-stage" id="bg-stage" aria-hidden="true">
+      <picture>
+        <source type="image/webp" srcset="assets/img/bg-4k.webp?v=2.2.0" />
+        <img class="bg-photo" id="bg-photo" src="assets/img/bg.jpg?v=2.1.8" alt="" draggable="false" decoding="async" fetchpriority="high" />
+      </picture>
+      <div class="bg-grain"></div>
+      <div class="bg-scrim"></div>
+    </div>
+
+    <!-- ===================== 顶部导航 ===================== -->
+    <header class="topbar">
+      <a class="brand" href="#/">
+        <span class="brand-ico"></span>
+        <span class="brand-txt">
+          <b>RiNG Monitor</b>
+          <i>MYGO!!!!! NIGHT LIVE</i>
+        </span>
+      </a>
+      <div class="status-pill" id="status-pill" title="实时柜台">
+        <span class="pill-dot"></span>
+        <b id="pill-online">—</b>
+        <span class="pill-sep">·</span>
+        <span id="pill-rate">—</span>
+      </div>
+      <nav class="top-actions">
+        <a class="nav-btn nav-admin" href="/admin" target="_blank" rel="noopener noreferrer" title="进入 Komari 管理后台">管理后台</a>
+        <button class="nav-btn" id="btn-probes" type="button">展开探针</button>
+        <button class="nav-btn icon" id="btn-wallpaper" type="button" title="壁纸纯享 (Z)">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3Zm2 2v10h14V7Zm2 8 3-3.5 2.2 2.6L15 10l3 5Z"/></svg>
+        </button>
+        <button class="nav-btn icon" id="btn-refresh" type="button" title="刷新遥测 (R)">
+          <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
+        </button>
+        <button class="nav-btn icon" id="btn-appearance" type="button" title="深浅切换 (T)">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+        <button class="nav-btn icon" id="btn-tune" type="button" title="调优抽屉">
+          <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 4a8.8 8.8 0 0 0-.13-1.5l2-1.55-2-3.46-2.35.94a9 9 0 0 0-2.6-1.5L15.5 2h-7l-.42 2.93a9 9 0 0 0-2.6 1.5L3.13 5.5l-2 3.46 2 1.55a8.8 8.8 0 0 0 0 3l-2 1.55 2 3.46 2.35-.94a9 9 0 0 0 2.6 1.5L8.5 22h7l.42-2.93a9 9 0 0 0 2.6-1.5l2.35.94 2-3.46-2-1.55c.08-.49.13-1 .13-1.5Z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="app" class="app">
+      <!-- ===================== 首页 ===================== -->
+      <section id="view-home" class="view">
+        <!-- 非对称 Hero：左栏文字 + 右侧人物展示窗 -->
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="hero-kicker"><span class="kicker-dot"></span>MYGO!!!!! · NIGHT LIVE</p>
+            <h1 class="hero-title"><em>RiNG</em> Monitor</h1>
+            <p class="hero-brandline">BanG Dream! It's MyGO!!!!!</p>
+            <p class="hero-quote" id="hero-quote">「迷子でもいい、迷子でも進め。」</p>
+            <ul class="kpi" id="kpi"></ul>
+          </div>
+          <div class="hero-window">
+            <aside class="pulse-card" id="pulse-card" aria-label="站点脉冲">
+              <div class="pulse-head">
+                <span class="pulse-dot"></span>
+                <span class="pulse-title">SITE PULSE</span>
+                <span class="pulse-time" id="pulse-time">--:--</span>
+              </div>
+              <div class="pulse-body">
+                <div class="pulse-ring" id="pulse-ring" style="--p:0">
+                  <div><b id="pulse-online">0</b><em>ONLINE</em></div>
+                </div>
+                <div class="pulse-lat" id="pulse-lat"></div>
+              </div>
+              <div class="pulse-foot" id="pulse-foot"></div>
+              <button class="pen-capsule" id="btn-pen" type="button" title="壁纸纯享模式 (Z)">
+                <span class="pen-bars"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="pen-label">NIGHT LIVE · 壁纸模式</span>
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 工具栏 -->
+        <section class="toolbar">
+          <label class="search">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79L20 21.5 21.5 20l-6-6Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+            <input id="q" type="search" autocomplete="off" placeholder="搜索节点、分组、地区…  /" />
+          </label>
+          <div class="chips" id="chips"></div>
+          <label class="select">
+            <select id="sort">
+              <option value="default">默认排序</option>
+              <option value="name">名称</option>
+              <option value="cpu">CPU</option>
+              <option value="ram">内存</option>
+              <option value="net">网速</option>
+              <option value="uptime">运行时长</option>
+            </select>
+          </label>
+          <button class="ghost-btn" id="btn-all-probes" type="button">全部探针</button>
+          <button class="ghost-btn" id="btn-online-only" type="button">仅在线</button>
+          <button class="ghost-btn" id="btn-wall-2" type="button" title="壁纸纯享 (Z)">壁纸</button>
+        </section>
+
+        <section class="grid" id="grid"></section>
+        <div class="empty" id="empty" hidden></div>
+      </section>
+
+      <!-- ===================== 详情页 ===================== -->
+      <section id="view-node" class="view" hidden></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-quote" id="foot-quote"></div>
+      <div class="foot-line">
+        <span>Powered by Komari Monitor.</span>
+        <span class="foot-dot">·</span>
+        <span>RiNG Monitor · MyGO!!!!! Night Live v2.1.0</span>
+        <span class="foot-dot">·</span>
+        <a class="foot-admin" href="/admin" target="_blank" rel="noopener noreferrer">管理后台 ↗</a>
+      </div>
+    </footer>
+
+    <!-- ===================== 调优抽屉 ===================== -->
+    <div class="drawer-mask" id="drawer-mask" hidden></div>
+    <aside class="drawer" id="drawer" hidden aria-label="外观与动效调优">
+      <header class="drawer-head">
+        <h2>调优 · Night Live</h2>
+        <button class="nav-btn icon" id="drawer-close" type="button">
+          <svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3 10.6 10.6 16.9 4.3Z"/></svg>
+        </button>
+      </header>
+      <div class="drawer-body">
+        <h3>外观</h3>
+        <div class="row"><span>明暗模式</span>
+          <div class="seg" id="seg-mode">
+            <button data-v="light" type="button">亮</button>
+            <button data-v="dark" type="button">暗</button>
+            <button data-v="system" type="button">系统</button>
+          </div>
+        </div>
+        <div class="row"><span>角色配色</span><div class="swatches" id="swatches"></div></div>
+        <div class="row"><span>密度</span>
+          <div class="seg" id="seg-density">
+            <button data-v="comfy" type="button">舒适</button>
+            <button data-v="compact" type="button">紧凑</button>
+          </div>
+        </div>
+        <div class="row"><span>圆角</span><input type="range" id="rg-radius" min="0" max="32" step="1" /></div>
+        <div class="row"><span>卡片不透明度</span><input type="range" id="rg-alpha" min="0.2" max="1" step="0.02" /></div>
+        <div class="row"><span>毛玻璃</span><label class="switch"><input type="checkbox" id="ck-glass" /><i></i></label></div>
+
+        <h3>底图</h3>
+        <div class="row wrap">
+          <span>自定义背景</span>
+          <div class="btn-row">
+            <button class="ghost-btn sm" id="btn-bg-file" type="button">本地图片</button>
+            <button class="ghost-btn sm" id="btn-bg-url" type="button">图片 URL</button>
+            <button class="ghost-btn sm" id="btn-bg-reset" type="button">恢复默认</button>
+          </div>
+          <input type="file" id="file-bg" accept="image/*" hidden />
+          <p class="hint">也可以直接把图片拖进窗口。</p>
+        </div>
+
+        <h3>背景遮罩</h3>
+        <div class="row"><span>暗化遮罩</span><input type="range" id="rg-scrim" min="0" max="100" step="2" /></div>
+        <div class="row"><span>背景模糊</span><input type="range" id="rg-blur" min="0" max="16" step="1" /></div>
+
+        <h3>声音与数据</h3>
+        <div class="row"><span>拨弦音效</span><label class="switch"><input type="checkbox" id="ck-sound" /><i></i></label></div>
+        <div class="row"><span>台词彩蛋</span><label class="switch"><input type="checkbox" id="ck-quotes" /><i></i></label></div>
+        <div class="row"><span>数据源</span><b class="val" id="val-source">—</b></div>
+
+        <h3>关于</h3>
+        <p class="hint">
+          RiNG Monitor v2.1.0 · 底图驱动的雨夜舞台。数据全部来自本站 Komari 公开 API，
+          无外部请求；光效、图表、探针矩阵全部为原生 Canvas/SVG 实现，零第三方库。
+        </p>
+        <div class="link-row">
+          <a href="https://github.com/komari-monitor/komari" target="_blank" rel="noopener">Komari</a>
+          <a href="https://komari-document.pages.dev/dev/theme" target="_blank" rel="noopener">主题文档</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="assets/js/probe-matrix.js?v=2.2.0" defer></script>
+    <script src="assets/js/app.js?v=2.2.0" defer></script>
+  </body>
+</html>
